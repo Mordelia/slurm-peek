@@ -1,0 +1,25 @@
+#!/bin/sh
+# Toggle the slurm-peek Quickshell panel, starting it on first use.
+# The cluster comes from ~/.config/slurm-peek/config.json or SLURM_PEEK_HOST.
+
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# Existing instance: toggle and stop here.
+if qs -p "$dir/qml" ipc call slurm-peek toggle >/dev/null 2>&1; then
+    exit 0
+fi
+
+# No instance yet: start it (without duplicating a racing one).
+qs -p "$dir/qml" -n -d || exit 1
+
+# Wait for the IPC target, then open the panel.
+i=0
+while [ "$i" -lt 20 ]; do
+    sleep 0.2
+    if qs -p "$dir/qml" ipc call slurm-peek showPanel >/dev/null 2>&1; then
+        exit 0
+    fi
+    i=$((i + 1))
+done
+
+exit 1
