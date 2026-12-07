@@ -1,0 +1,20 @@
+{
+  "sinfo": [
+    {
+      "partition": {"name": "batch"},
+      "node": {"state": ["IDLE"]},
+      "nodes": {"total": 4},
+      "gres": {"total": "", "used": "gpu:0"},
+      "features": {"total": "", "active": ""},
+      "cpus": {"idle": 128, "allocated": 0, "total": 128}
+    },
+    {
+      "partition": {"name": "batch"},
+      "node": {"state": ["MIXED"]},
+      "nodes": {"total": 2},
+      "gres": {"total": "", "used": "gpu:0"},
+      "features": {"total": "avx512", "active": "avx512"},
+      "cpus": {"idle": 32, "allocated": 32, "total": 64}
+    }
+  ]
+}

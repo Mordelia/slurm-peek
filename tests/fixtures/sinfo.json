@@ -1,0 +1,1141 @@
+{
+  "sinfo": [
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "DRAIN",
+          "NOT_RESPONDING"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 192
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "NOT_RESPONDING"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 192
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "IDLE",
+          "DRAIN"
+        ]
+      },
+      "nodes": {
+        "total": 2
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 384
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "DRAIN"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 21
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:4(IDX:0-3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 4928,
+        "allocated": 1120,
+        "total": 6048
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:3(IDX:0-2)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 256,
+        "allocated": 32,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:1(IDX:2)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 270,
+        "allocated": 18,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 7
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 776,
+        "allocated": 568,
+        "total": 1344
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "ALLOCATED"
+        ]
+      },
+      "nodes": {
+        "total": 2
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:4(IDX:0-3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 576,
+        "total": 576
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "ALLOCATED"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 576,
+        "total": 576
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "IDLE"
+        ]
+      },
+      "nodes": {
+        "total": 14
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 4032,
+        "allocated": 0,
+        "total": 4032
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "IDLE"
+        ]
+      },
+      "nodes": {
+        "total": 7
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 1344,
+        "allocated": 0,
+        "total": 1344
+      }
+    },
+    {
+      "partition": {
+        "name": "long"
+      },
+      "node": {
+        "state": [
+          "DOWN"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 576
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "IDLE",
+          "RESERVED",
+          "MAINTENANCE"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 288,
+        "allocated": 0,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "DRAIN",
+          "NOT_RESPONDING"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 192
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "NOT_RESPONDING"
+        ]
+      },
+      "nodes": {
+        "total": 4
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 768
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "IDLE",
+          "DRAIN"
+        ]
+      },
+      "nodes": {
+        "total": 5
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 960
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "DRAIN"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 864
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 32
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:4(IDX:0-3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 7376,
+        "allocated": 1840,
+        "total": 9216
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:3(IDX:0-2)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 256,
+        "allocated": 32,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:1(IDX:2)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 270,
+        "allocated": 18,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:3(IDX:0-1,3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 176,
+        "allocated": 112,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 14
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 1914,
+        "allocated": 774,
+        "total": 2688
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "ALLOCATED"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:4(IDX:0-3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 864,
+        "total": 864
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "ALLOCATED"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 576,
+        "total": 576
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "IDLE"
+        ]
+      },
+      "nodes": {
+        "total": 14
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 4032,
+        "allocated": 0,
+        "total": 4032
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "IDLE"
+        ]
+      },
+      "nodes": {
+        "total": 7
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 1344,
+        "allocated": 0,
+        "total": 1344
+      }
+    },
+    {
+      "partition": {
+        "name": "short"
+      },
+      "node": {
+        "state": [
+          "DOWN"
+        ]
+      },
+      "nodes": {
+        "total": 9
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 1728
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "IDLE",
+          "RESERVED",
+          "MAINTENANCE"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 288,
+        "allocated": 0,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "DRAIN",
+          "NOT_RESPONDING"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 192
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "NOT_RESPONDING"
+        ]
+      },
+      "nodes": {
+        "total": 4
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 768
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "IDLE",
+          "DRAIN"
+        ]
+      },
+      "nodes": {
+        "total": 5
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 960
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "DOWN",
+          "DRAIN"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 864
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 32
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:4(IDX:0-3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 7376,
+        "allocated": 1840,
+        "total": 9216
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:3(IDX:0-2)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 256,
+        "allocated": 32,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:1(IDX:2)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 270,
+        "allocated": 18,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 1
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:3(IDX:0-1,3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 176,
+        "allocated": 112,
+        "total": 288
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "MIXED"
+        ]
+      },
+      "nodes": {
+        "total": 15
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 2098,
+        "allocated": 782,
+        "total": 2880
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "ALLOCATED"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:4(IDX:0-3)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 864,
+        "total": 864
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "ALLOCATED"
+        ]
+      },
+      "nodes": {
+        "total": 3
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 576,
+        "total": 576
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "IDLE"
+        ]
+      },
+      "nodes": {
+        "total": 16
+      },
+      "gres": {
+        "total": "gpu:h100:4",
+        "used": "gpu:h100:0(IDX:N/A)"
+      },
+      "features": {
+        "total": "gpu",
+        "active": "gpu"
+      },
+      "cpus": {
+        "idle": 4608,
+        "allocated": 0,
+        "total": 4608
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "IDLE"
+        ]
+      },
+      "nodes": {
+        "total": 7
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 1344,
+        "allocated": 0,
+        "total": 1344
+      }
+    },
+    {
+      "partition": {
+        "name": "instant"
+      },
+      "node": {
+        "state": [
+          "DOWN"
+        ]
+      },
+      "nodes": {
+        "total": 9
+      },
+      "gres": {
+        "total": "",
+        "used": "gpu:0"
+      },
+      "features": {
+        "total": "cpu",
+        "active": "cpu"
+      },
+      "cpus": {
+        "idle": 0,
+        "allocated": 0,
+        "total": 1728
+      }
+    }
+  ]
+}

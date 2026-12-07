@@ -1,0 +1,60 @@
+{
+  "jobs": [
+    {
+      "job_id": 852542,
+      "name": "example-job",
+      "partition": "short",
+      "job_state": [
+        "RUNNING"
+      ],
+      "state_reason": "None",
+      "time_limit": {
+        "set": true,
+        "infinite": false,
+        "number": 480
+      },
+      "run_time": null,
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796645161
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796673961
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 2
+      },
+      "nodes": "node-a[024-025]",
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 64
+      },
+      "memory_per_node": {
+        "set": true,
+        "infinite": false,
+        "number": 768000
+      },
+      "tres_alloc_str": "cpu=64,mem=1500G,node=2,billing=64,gres/gpu=8",
+      "gres_detail": [
+        "gpu:h100:4(IDX:0-3)",
+        "gpu:h100:4(IDX:0-3)"
+      ],
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+852542|example-job|short|RUNNING|None|1:43:34|8:00:00|2|node-a[024-025]|gres/gpu:4|64|750G
+852700|train|short|PENDING|Resources|0:00|1-00:00:00|1||N/A|8|4G
+852584_[11-20%10]|train-array|short|PENDING|JobArrayTaskLimit|0:00|1-00:00:00|1||gres/gpu:h100:1|8|100G

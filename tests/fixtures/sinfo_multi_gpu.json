@@ -1,0 +1,15 @@
+{
+  "sinfo": [
+    {
+      "partition": {"name": "gpu"},
+      "node": {"state": ["IDLE"]},
+      "nodes": {"total": 2},
+      "gres": {
+        "total": "gpu:a100:2,gpu:h100:2",
+        "used": "gpu:a100:0(IDX:N/A),gpu:h100:0(IDX:N/A)"
+      },
+      "features": {"total": "gpu", "active": "gpu"},
+      "cpus": {"idle": 64, "allocated": 0, "total": 64}
+    }
+  ]
+}

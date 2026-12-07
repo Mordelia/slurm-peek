@@ -1,0 +1,55 @@
+{
+  "jobs": [
+    {
+      "id": "852542",
+      "name": "example-job",
+      "partition": "short",
+      "state": "RUNNING",
+      "reason": null,
+      "elapsed": 6214,
+      "time_limit": 28800,
+      "remaining": 22586,
+      "nodes": 2,
+      "nodelist": "node-a[024-025]",
+      "gres": "gpu:h100:8",
+      "cpus": 64,
+      "mem": "750G"
+    },
+    {
+      "id": "852700",
+      "name": "train",
+      "partition": "short",
+      "state": "PENDING",
+      "reason": "Resources",
+      "elapsed": 0,
+      "time_limit": 86400,
+      "remaining": null,
+      "nodes": 1,
+      "nodelist": null,
+      "gres": "",
+      "cpus": 8,
+      "mem": "4G"
+    }
+  ],
+  "gpu_free": [
+    {"partition": "instant", "gres": "gpu:h100:4", "features": "gpu", "free": 73},
+    {"partition": "long", "gres": "gpu:h100:4", "features": "gpu", "free": 60},
+    {"partition": "short", "gres": "gpu:h100:4", "features": "gpu", "free": 65}
+  ],
+  "resources": [
+    {"partition": "instant", "features": "gpu", "gres": "gpu:h100:4", "gpu_model": "h100",
+     "nodes": 58, "nodes_free": 17, "cpus": 16704, "cpus_free": 12974, "gpus": 232, "gpus_free": 73},
+    {"partition": "instant", "features": "cpu", "gres": "", "gpu_model": "",
+     "nodes": 44, "nodes_free": 12, "cpus": 8448, "cpus_free": 3442, "gpus": 0, "gpus_free": 0},
+    {"partition": "long", "features": "gpu", "gres": "gpu:h100:4", "gpu_model": "h100",
+     "nodes": 40, "nodes_free": 14, "cpus": 11520, "cpus_free": 9486, "gpus": 160, "gpus_free": 60},
+    {"partition": "long", "features": "cpu", "gres": "", "gpu_model": "",
+     "nodes": 24, "nodes_free": 9, "cpus": 4608, "cpus_free": 2120, "gpus": 0, "gpus_free": 0},
+    {"partition": "short", "features": "gpu", "gres": "gpu:h100:4", "gpu_model": "h100",
+     "nodes": 56, "nodes_free": 15, "cpus": 16128, "cpus_free": 12398, "gpus": 224, "gpus_free": 65},
+    {"partition": "short", "features": "cpu", "gres": "", "gpu_model": "",
+     "nodes": 43, "nodes_free": 12, "cpus": 8256, "cpus_free": 3258, "gpus": 0, "gpus_free": 0}
+  ],
+  "fetched_at": "2026-12-07T14:00:00Z",
+  "error": null
+}

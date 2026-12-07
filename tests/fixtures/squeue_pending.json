@@ -1,0 +1,42 @@
+{
+  "jobs": [
+    {
+      "job_id": 852700,
+      "name": "train",
+      "partition": "short",
+      "job_state": ["PENDING"],
+      "state_reason": "Resources",
+      "time_limit": {"set": true, "infinite": false, "number": 1440},
+      "run_time": null,
+      "start_time": {"set": false, "infinite": false, "number": 0},
+      "end_time": {"set": false, "infinite": false, "number": 0},
+      "node_count": {"set": true, "infinite": false, "number": 1},
+      "nodes": "",
+      "cpus": {"set": true, "infinite": false, "number": 8},
+      "memory_per_node": {"set": true, "infinite": false, "number": 4096},
+      "tres_alloc_str": "cpu=8,mem=4G,node=1,billing=8",
+      "gres_detail": [],
+      "array_job_id": {"set": true, "infinite": false, "number": 0},
+      "array_task_id": {"set": false, "infinite": false, "number": 0}
+    },
+    {
+      "job_id": 852584,
+      "name": "train-array",
+      "partition": "short",
+      "job_state": ["PENDING"],
+      "state_reason": "JobArrayTaskLimit",
+      "time_limit": {"set": true, "infinite": false, "number": 1440},
+      "run_time": null,
+      "start_time": {"set": false, "infinite": false, "number": 0},
+      "end_time": {"set": false, "infinite": false, "number": 0},
+      "node_count": {"set": true, "infinite": false, "number": 1},
+      "nodes": "",
+      "cpus": {"set": true, "infinite": false, "number": 8},
+      "memory_per_node": {"set": true, "infinite": false, "number": 102400},
+      "tres_alloc_str": "cpu=8,mem=100G,node=1,billing=8,gres/gpu=1",
+      "gres_detail": [],
+      "array_job_id": {"set": true, "infinite": false, "number": 852584},
+      "array_task_id": {"set": true, "infinite": false, "number": 11}
+    }
+  ]
+}
