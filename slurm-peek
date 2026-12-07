@@ -1,0 +1,549 @@
+#!/usr/bin/env python3
+"""slurm-peek: read-only Slurm job status as stable JSON.
+
+One file, Python standard library only. Never submits or cancels anything.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+
+VERSION = "0.1.0"
+
+# Markers that split the single remote command's output.
+SEP = "@@SLURM_PEEK_SEP@@"
+FALLBACK = "@@SLURM_PEEK_FALLBACK@@"
+SINFO_FALLBACK = "@@SLURM_PEEK_SINFO_FALLBACK@@"
+
+SQUEUE_FMT = "%i|%j|%P|%T|%r|%M|%l|%D|%N|%b|%C|%m"
+
+USABLE_STATES = ("IDLE", "MIXED", "ALLOCATED", "COMPLETING")
+
+
+def remote_script():
+    """One shell script, one SSH round trip, no temporary files on the cluster."""
+    return (
+        "if squeue --me --json 2>/dev/null; then :; else\n"
+        f"  echo '{FALLBACK}'\n"
+        f"  squeue --me -h -o '{SQUEUE_FMT}'\n"
+        "fi\n"
+        f"echo '{SEP}'\n"
+        "if sinfo --json 2>/dev/null; then :; else\n"
+        f"  echo '{SINFO_FALLBACK}'\n"
+        "  scontrol show node -o\n"
+        "fi\n"
+    )
+
+
+def fallback_script():
+    """Text-only query, used when the JSON shape is not understood."""
+    return (
+        f"echo '{FALLBACK}'\n"
+        f"squeue --me -h -o '{SQUEUE_FMT}'\n"
+        f"echo '{SEP}'\n"
+        f"echo '{SINFO_FALLBACK}'\n"
+        "scontrol show node -o\n"
+    )
+
+
+def _short_error(text):
+    lines = [
+        line.strip()
+        for line in (text or "").splitlines()
+        if line.strip() and not line.startswith("**")
+    ]
+    return lines[-1] if lines else ""
+
+
+def _num(obj, default=0):
+    """Slurm JSON wraps numbers as {set, infinite, number}."""
+    if isinstance(obj, dict):
+        if obj.get("infinite"):
+            return None
+        if not obj.get("set", True):
+            return default
+        return obj.get("number", default)
+    if isinstance(obj, (int, float)):
+        return obj
+    return default
+
+
+def slurm_seconds(value):
+    """'1-02:03:04' / '1:43:34' / '20:00' -> seconds. None if unlimited/unknown."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text or text in ("N/A", "UNLIMITED", "INVALID", "None"):
+        return None
+    days = 0
+    if "-" in text:
+        head, text = text.split("-", 1)
+        try:
+            days = int(head)
+        except ValueError:
+            return None
+    try:
+        parts = [int(part) for part in text.split(":")]
+    except ValueError:
+        return None
+    while len(parts) < 3:
+        parts.insert(0, 0)
+    hours, minutes, seconds = parts[-3:]
+    return days * 86400 + hours * 3600 + minutes * 60 + seconds
+
+
+def format_mem(megabytes):
+    """768000 MB -> '750G', matching Slurm's %m style."""
+    if not megabytes:
+        return ""
+    for unit, divisor in (("T", 1024 * 1024), ("G", 1024), ("M", 1)):
+        if megabytes >= divisor and megabytes % divisor == 0:
+            return f"{megabytes // divisor}{unit}"
+    return f"{megabytes}M"
+
+
+GPU_RE = re.compile(r"gpu:(?:([\w.-]+):)?(\d+)")
+TRES_GPU_RE = re.compile(r"gres/gpu(?::[\w.-]+)?=(\d+)")
+
+
+def gpu_count(text):
+    """Sum every GPU count in a GRES string.
+
+    'gpu:h100:4' -> 4, 'gpu:h100:4(IDX:0-3)' -> 4, 'gpu:a100:2,gpu:h100:2' -> 4.
+    """
+    if not text:
+        return 0
+    return sum(int(match.group(2)) for match in GPU_RE.finditer(str(text)))
+
+
+def gpu_models(text):
+    """Ordered unique GPU types in a GRES string."""
+    if not text:
+        return []
+    models = []
+    for match in GPU_RE.finditer(str(text)):
+        model = match.group(1)
+        if model and model not in models:
+            models.append(model)
+    return models
+
+
+def tres_gpu_count(text):
+    """Sum GPU counts in a TRES string ('gres/gpu=8', 'gres/gpu:h100=8')."""
+    if not text:
+        return 0
+    return sum(int(match.group(1)) for match in TRES_GPU_RE.finditer(str(text)))
+
+
+def _gres_label(gres):
+    models = gpu_models(gres)
+    return "+".join(models)
+
+
+def _json_gres(job, nodes):
+    detail = job.get("gres_detail") or []
+    if detail:
+        per_node = gpu_count(detail[0])
+        if per_node:
+            total = per_node * max(1, nodes)
+            label = _gres_label(detail[0])
+            return f"gpu:{label}:{total}" if label else f"gpu:{total}"
+    count = tres_gpu_count(job.get("tres_alloc_str") or "")
+    return f"gpu:{count}" if count else ""
+
+
+def _text_gres(value, nodes):
+    if not value or value in ("N/A", "(null)"):
+        return ""
+    per_node = gpu_count(value)
+    if not per_node:
+        return ""
+    total = per_node * max(1, nodes)
+    label = _gres_label(value)
+    return f"gpu:{label}:{total}" if label else f"gpu:{total}"
+
+
+def _job(ident, name, partition, state, reason, elapsed, time_limit,
+         remaining, nodes, nodelist, gres, cpus, mem):
+    return {
+        "id": str(ident),
+        "name": name,
+        "partition": partition,
+        "state": state,
+        "reason": reason,
+        "elapsed": elapsed,
+        "time_limit": time_limit,
+        "remaining": remaining,
+        "nodes": nodes,
+        "nodelist": nodelist,
+        "gres": gres,
+        "cpus": cpus,
+        "mem": mem,
+    }
+
+
+def job_from_json(job, now=None):
+    now = time.time() if now is None else now
+    states = job.get("job_state") or ["UNKNOWN"]
+    state = states[0] if isinstance(states, list) else str(states)
+
+    array_id = _num(job.get("array_job_id"), 0) or 0
+    task = job.get("array_task_id") or {}
+    ident = job.get("job_id")
+    if array_id and isinstance(task, dict) and task.get("set"):
+        ident = f"{array_id}_{task.get('number')}"
+
+    reason = job.get("state_reason")
+    if reason in (None, "", "None", "N/A"):
+        reason = None
+
+    nodes = int(_num(job.get("node_count"), 0) or 0)
+    cpus = int(_num(job.get("cpus"), 0) or 0)
+    limit_min = _num(job.get("time_limit"), None)
+    time_limit = None if limit_min is None else int(limit_min * 60)
+    start = _num(job.get("start_time"), 0) or 0
+    end = _num(job.get("end_time"), 0) or 0
+    elapsed = max(0, int(now - start)) if start > 0 else 0
+    remaining = max(0, int(end - now)) if end > 0 else None
+
+    mem_mb = int(_num(job.get("memory_per_node"), 0) or 0)
+    if not mem_mb:
+        per_cpu = int(_num(job.get("memory_per_cpu"), 0) or 0)
+        if per_cpu:
+            mem_mb = per_cpu * (cpus // max(1, nodes))
+
+    return _job(
+        ident=ident,
+        name=job.get("name", ""),
+        partition=job.get("partition", ""),
+        state=state,
+        reason=reason,
+        elapsed=elapsed,
+        time_limit=time_limit,
+        remaining=remaining,
+        nodes=nodes,
+        nodelist=job.get("nodes") or None,
+        gres=_json_gres(job, nodes),
+        cpus=cpus,
+        mem=format_mem(mem_mb),
+    )
+
+
+def job_from_text(line):
+    parts = line.split("|")
+    if len(parts) != 12:
+        return None
+    ident, name, partition, state, reason, elapsed, limit, nodes, nodelist, gres, cpus, mem = parts
+    nodes = int(nodes) if nodes.strip().isdigit() else 0
+    elapsed_s = slurm_seconds(elapsed) or 0
+    limit_s = slurm_seconds(limit)
+    remaining = None
+    if state != "PENDING" and limit_s is not None:
+        remaining = max(0, limit_s - elapsed_s)
+    return _job(
+        ident=ident,
+        name=name,
+        partition=partition.rstrip("*"),
+        state=state,
+        reason=None if reason in ("", "None", "N/A") else reason,
+        elapsed=elapsed_s,
+        time_limit=limit_s,
+        remaining=remaining,
+        nodes=nodes,
+        nodelist=nodelist or None,
+        gres=_text_gres(gres, nodes),
+        cpus=int(cpus) if cpus.strip().isdigit() else 0,
+        mem="" if mem in ("", "N/A") else mem,
+    )
+
+
+def parse_jobs(part):
+    if FALLBACK in part:
+        text = part.split(FALLBACK, 1)[1]
+        jobs = (job_from_text(line) for line in text.splitlines() if line.strip())
+        return [job for job in jobs if job is not None]
+    document = json.loads(part)
+    now = time.time()
+    return [job_from_json(job, now) for job in document.get("jobs", [])]
+
+
+def _features(value):
+    if isinstance(value, dict):
+        return str(value.get("total") or value.get("active") or "")
+    if isinstance(value, list):
+        return ",".join(str(item) for item in value)
+    return str(value or "")
+
+
+def _resources_template(partition, gres):
+    return {
+        "partition": partition,
+        "features": "",
+        "gres": gres,
+        "gpu_model": _gres_label(gres),
+        "nodes": 0,
+        "nodes_free": 0,
+        "cpus": 0,
+        "cpus_free": 0,
+        "gpus": 0,
+        "gpus_free": 0,
+    }
+
+
+def _add_group(groups, partition, features, state, nodes, cpus_total, cpus_idle,
+               gres, gpu_total, gpu_used):
+    if not partition:
+        return
+    group = groups.setdefault((partition, gres), _resources_template(partition, gres))
+    if features and not group["features"]:
+        group["features"] = features
+    group["nodes"] += nodes
+    group["cpus"] += cpus_total
+    group["gpus"] += nodes * gpu_total
+    if state in USABLE_STATES:
+        group["cpus_free"] += cpus_idle
+        group["gpus_free"] += nodes * max(0, gpu_total - gpu_used)
+        if state == "IDLE":
+            group["nodes_free"] += nodes
+
+
+def _sort_resources(groups):
+    # GPU rows first, then CPU-only rows, inside each partition.
+    return [
+        groups[key]
+        for key in sorted(groups, key=lambda key: (key[0], key[1] == "", key[1]))
+    ]
+
+
+def parse_resources_json(part):
+    document = json.loads(part)
+    groups = {}
+    for entry in document.get("sinfo", []):
+        partition = entry.get("partition")
+        if isinstance(partition, dict):
+            partition = partition.get("name")
+        node = entry.get("node") or {}
+        state = node.get("state") if isinstance(node, dict) else node
+        if isinstance(state, list):
+            state = state[0] if state else ""
+        state = str(state or "").split("+")[0].upper()
+        nodes = entry.get("nodes") or {}
+        if isinstance(nodes, dict):
+            nodes = nodes.get("total", 0)
+        cpus = entry.get("cpus") or {}
+        cpus_total = int(cpus.get("total", 0) or 0) if isinstance(cpus, dict) else 0
+        cpus_idle = int(cpus.get("idle", 0) or 0) if isinstance(cpus, dict) else 0
+        gres = entry.get("gres") or {}
+        if isinstance(gres, dict):
+            total, used = gres.get("total", ""), gres.get("used", "")
+        else:
+            total, used = gres, ""
+        _add_group(
+            groups, partition, _features(entry.get("features")), state,
+            int(nodes or 0), cpus_total, cpus_idle,
+            total, gpu_count(total), gpu_count(used),
+        )
+    return _sort_resources(groups)
+
+
+def parse_resources_text(part):
+    groups = {}
+    for line in part.splitlines():
+        if not line.startswith("NodeName="):
+            continue
+        fields = {}
+        for token in line.split():
+            if "=" in token:
+                key, value = token.split("=", 1)
+                fields[key] = value
+        state = fields.get("State", "").split("+")[0].upper()
+        total_cpus = int(fields.get("CPUTot", 0) or 0)
+        allocated_cpus = int(fields.get("CPUAlloc", 0) or 0)
+        gres = fields.get("Gres", "")
+        if gres in ("(null)", "N/A"):
+            gres = ""
+        used = tres_gpu_count(fields.get("AllocTRES", ""))
+        features = fields.get("AvailableFeatures") or fields.get("ActiveFeatures") or ""
+        for partition in (fields.get("Partitions") or "").split(","):
+            partition = partition.strip().rstrip("*")
+            _add_group(
+                groups, partition, features, state, 1,
+                total_cpus, max(0, total_cpus - allocated_cpus),
+                gres, gpu_count(gres), used,
+            )
+    return _sort_resources(groups)
+
+
+def parse_resources(part):
+    if SINFO_FALLBACK in part:
+        return parse_resources_text(part.split(SINFO_FALLBACK, 1)[1])
+    return parse_resources_json(part)
+
+
+def parse_output(output):
+    jobs_part, _, resources_part = output.partition(SEP)
+    jobs, resources, error = [], [], None
+    try:
+        jobs = parse_jobs(jobs_part)
+    except Exception as exc:  # a broken stream must still yield valid JSON
+        error = f"parse jobs: {exc}"
+    try:
+        resources = parse_resources(resources_part)
+    except Exception as exc:
+        message = f"parse resources: {exc}"
+        error = f"{error}; {message}" if error else message
+    gpu_free = [
+        {
+            "partition": r["partition"],
+            "gres": r["gres"],
+            "features": r["features"],
+            "free": r["gpus_free"],
+        }
+        for r in resources if r["gpus"]
+    ]
+    return {"jobs": jobs, "gpu_free": gpu_free, "resources": resources, "error": error}
+
+
+def _ssh_command(host, timeout, script):
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    control = os.path.join(runtime, "slurm-peek-%C.sock")
+    return [
+        "ssh",
+        "-o", "BatchMode=yes",
+        "-o", f"ConnectTimeout={max(1, min(int(timeout), 10))}",
+        "-o", "ControlMaster=auto",
+        "-o", f"ControlPath={control}",
+        "-o", "ControlPersist=60",
+        host,
+        script,
+    ]
+
+
+def _run(host, timeout, script):
+    command = _ssh_command(host, timeout, script) if host else ["sh", "-c", script]
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True, timeout=timeout
+        )
+    except subprocess.TimeoutExpired:
+        return None, f"timeout after {timeout:g}s"
+    except OSError as exc:
+        return None, f"transport: {exc}"
+    if result.returncode != 0:
+        detail = _short_error(result.stderr) or f"exit {result.returncode}"
+        return None, f"transport: {detail}"
+    return result, None
+
+
+def _error_document(error):
+    return {"jobs": [], "gpu_free": [], "resources": [], "error": error}
+
+
+def fetch(host=None, timeout=15):
+    result, error = _run(host, timeout, remote_script())
+    if error:
+        return _error_document(error)
+    document = parse_output(result.stdout)
+    if document["error"]:
+        # Unknown JSON shape: retry once with the text format.
+        retry, retry_error = _run(host, timeout, fallback_script())
+        if not retry_error:
+            fallback_document = parse_output(retry.stdout)
+            if not fallback_document["error"]:
+                return fallback_document
+    return document
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def _default_config_path():
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return os.path.join(base, "slurm-peek", "config.json")
+
+
+def _fail(message):
+    print(f"slurm-peek: {message}", file=sys.stderr)
+    raise SystemExit(2)
+
+
+def load_config(path, explicit):
+    if not path:
+        return {}, None
+    if not os.path.exists(path):
+        if explicit:
+            _fail(f"config not found: {path}")
+        return {}, None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError) as exc:
+        _fail(f"cannot read config {path}: {exc}")
+    if not isinstance(data, dict):
+        _fail(f"config must be a JSON object: {path}")
+    return data, os.path.dirname(os.path.abspath(path))
+
+
+def load_offline(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            document = json.load(handle)
+    except (OSError, ValueError) as exc:
+        _fail(f"cannot read offline file {path}: {exc}")
+    if not isinstance(document, dict) or not isinstance(document.get("jobs"), list):
+        _fail(f"offline file must contain a jobs list: {path}")
+    document.setdefault("gpu_free", [])
+    document.setdefault("resources", [])
+    document.setdefault("error", None)
+    document.setdefault("fetched_at", None)
+    return document
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="slurm-peek",
+        description="Read-only Slurm job status as stable JSON.",
+    )
+    parser.add_argument("--host", metavar="SSH_ALIAS", help="query this host over SSH")
+    parser.add_argument("--offline", metavar="FILE", help="read normalized JSON instead of Slurm")
+    parser.add_argument("--config", metavar="FILE", help="JSON config file")
+    parser.add_argument("--timeout", type=float, metavar="SECONDS", help="transport timeout")
+    parser.add_argument("--json", action="store_true", help="emit JSON (always on)")
+    parser.add_argument("--version", action="version", version=f"slurm-peek {VERSION}")
+    args = parser.parse_args(argv)
+
+    config_path = args.config or _default_config_path()
+    config, config_dir = load_config(config_path, explicit=bool(args.config))
+
+    host = args.host if args.host is not None else config.get("host")
+    offline = args.offline if args.offline is not None else config.get("offline")
+    timeout = args.timeout if args.timeout is not None else (config.get("timeout") or 15)
+
+    if offline and args.offline is None and config_dir and not os.path.isabs(offline):
+        offline = os.path.join(config_dir, offline)
+
+    if offline:
+        document = load_offline(offline)
+    else:
+        result = fetch(host=host, timeout=float(timeout))
+        document = {
+            "jobs": result["jobs"],
+            "gpu_free": result["gpu_free"],
+            "resources": result["resources"],
+            "fetched_at": now_iso(),
+            "error": result["error"],
+        }
+
+    json.dump(document, sys.stdout, indent=2, ensure_ascii=False)
+    sys.stdout.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
