@@ -9,6 +9,8 @@ No daemon, no socket, no scheduler calls: it runs `squeue`/`sinfo` over one SSH
 round trip, prints JSON, exits. The panel polls it while open and stops it when
 closed. It never submits, cancels or modifies anything.
 
+![slurm-peek panel](assets/preview.png)
+
 ## Requirements
 
 - Python 3.8+ (standard library only)
